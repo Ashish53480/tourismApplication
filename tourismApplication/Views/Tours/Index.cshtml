@@ -1,0 +1,36 @@
+﻿@model IEnumerable<tourismApplication.Models.Tour>
+
+<h2>Tours</h2>
+<p><a class="btn btn-primary" asp-action="Create">Plan New Tour</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Location</th>
+            <th>Days</th>
+            <th>Dates</th>
+            <th>Total Price</th>
+            <th>no of people</th>
+          
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td>@t.Title</td>
+                <td>@t.DurationDays</td>
+                <td>@t.AvailableFrom– @t.AvailableTo</td>
+                <td>@t.Price</td>
+                <td>@t.PeopleCount</td>
+                
+                <td>
+                    <a asp-action="Details" asp-route-id="@t.TourId">Details</a> |
+                    <a asp-action="Edit" asp-route-id="@t.TourId">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@t.TourId">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

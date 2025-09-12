@@ -1,0 +1,25 @@
+﻿@model tourismApplication.Models.Tour
+@{
+    ViewData["Title"] = "Tour Details";
+}
+
+<h2>@Model.Title</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Location</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+    <dt class="col-sm-3">Duration (days)</dt>
+    <dd class="col-sm-9">@Model.DurationDays</dd>
+    <dt class="col-sm-3">Dates</dt>
+    <dd class="col-sm-9">@Model.AvailableFrom – @Model.AvailableTo</dd>
+    <dt class="col-sm-3">Total Price</dt>
+    <dd class="col-sm-9">@Model.Price</dd>
+    <dt class="col-sm-3">Group Limit</dt>
+    <dd class="col-sm-9">@Model.GroupSizeLimit</dd>
+    <dt class="col-sm-3">Agency</dt>
+</dl>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.TourId" class="btn btn-primary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</p>

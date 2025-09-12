@@ -1,0 +1,12 @@
+﻿@model Agency
+@{
+    ViewData["Title"] = "Agency Details";
+}
+
+<h2>@Model.Name</h2>
+<p>@Model.Description</p>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.AgencyId">Edit</a> |
+    <a asp-action="Index">Back to list</a>
+</p>
