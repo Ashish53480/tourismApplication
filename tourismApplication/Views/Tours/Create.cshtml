@@ -4,65 +4,85 @@
     var locs = ViewBag.Locations as IEnumerable<dynamic>;
 }
 
-<h2>Plan Your Tour</h2>
+<div class="d-flex justify-content-center mt-4">
+    <div class="card shadow-sm p-4" style="width: 500px;">
+        <h2 class="text-center mb-4"><i class="bi bi-geo-alt-fill me-2"></i>Plan Your Tour</h2>
 
-<form asp-action="Create" id="plannerForm">
+        <form asp-action="Create" id="plannerForm">
 
-    <input type="hidden" asp-for="Title" id="hiddenTitle" />
-    <input type="hidden" asp-for="PricePerDay" id="pricePerDay" />
+            <input type="hidden" asp-for="Title" id="hiddenTitle" />
+            <input type="hidden" asp-for="PricePerDay" id="pricePerDay" />
 
-    <div class="mb-3">
-        <label class="form-label">Location</label>
-        <select id="location" class="form-select">
-            <option value="">-- Select a location --</option>
-            @foreach (var l in (locs ?? Enumerable.Empty<dynamic>()))
-            {
-                <option value="@l.Name"
-                        data-price="@l.PricePerDay"
-                        data-limit="@l.GroupLimit"
-                        data-from="@l.From.ToString("yyyy-MM-dd")"
-                        data-to="@l.To.ToString("yyyy-MM-dd")">
-                    @l.Name (@l.PricePerDay.ToString("C")/day, limit @l.GroupLimit)
-                </option>
-            }
-        </select>
-        <div class="form-text">Price is per person per day.</div>
+            <!-- Location -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Location</label>
+                <select id="location" class="form-select">
+                    <option value="">-- Select a location --</option>
+                    @foreach (var l in (locs ?? Enumerable.Empty<dynamic>()))
+                    {
+                        <option value="@l.Name"
+                                data-price="@l.PricePerDay"
+                                data-limit="@l.GroupLimit"
+                                data-from="@l.From.ToString("yyyy-MM-dd")"
+                                data-to="@l.To.ToString("yyyy-MM-dd")">
+                            @l.Name (@l.PricePerDay.ToString("C")/day, limit @l.GroupLimit)
+                        </option>
+                    }
+                </select>
+                <div class="form-text">Price is per person per day.</div>
+            </div>
+
+            <!-- Dates -->
+            <div class="row g-3 mb-3">
+                <div class="col">
+                    <label asp-for="AvailableFrom" class="form-label fw-semibold">Start Date</label>
+                    <input asp-for="AvailableFrom" type="date" class="form-control" id="from" />
+                </div>
+                <div class="col">
+                    <label asp-for="AvailableTo" class="form-label fw-semibold">End Date</label>
+                    <input asp-for="AvailableTo" type="date" class="form-control" id="to" />
+                </div>
+            </div>
+
+            <!-- Image URL -->
+            <div class="mb-3">
+                <label asp-for="ImageUrl" class="form-label fw-semibold">Tour Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="Enter image URL" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+            </div>
+
+            <!-- People & Duration -->
+            <div class="row g-3 mb-3">
+                <div class="col">
+                    <label asp-for="PeopleCount" class="form-label fw-semibold">No. of People</label>
+                    <input asp-for="PeopleCount" class="form-control" id="people" type="number" min="1" value="1" />
+                    <span asp-validation-for="PeopleCount" class="text-danger"></span>
+                </div>
+                <div class="col">
+                    <label asp-for="DurationDays" class="form-label fw-semibold">Duration (Days)</label>
+                    <input asp-for="DurationDays" class="form-control" id="days" readonly />
+                </div>
+            </div>
+
+            <!-- Price & Limit -->
+            <div class="row g-3 mb-4">
+                <div class="col">
+                    <label asp-for="Price" class="form-label fw-semibold">Total Price</label>
+                    <input asp-for="Price" class="form-control" id="totalPrice" readonly />
+                </div>
+                <div class="col">
+                    <label asp-for="GroupSizeLimit" class="form-label fw-semibold">Group Limit</label>
+                    <input asp-for="GroupSizeLimit" class="form-control" id="limit" readonly />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary w-45"><i class="bi bi-check-circle me-2"></i>Save</button>
+                <a asp-action="Index" class="btn btn-secondary w-45"><i class="bi bi-x-circle me-2"></i>Cancel</a>
+            </div>
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="AvailableFrom" class="form-label"></label>
-        <input asp-for="AvailableFrom" type="date" class="form-control" id="from" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="AvailableTo" class="form-label"></label>
-        <input asp-for="AvailableTo" type="date" class="form-control" id="to" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="PeopleCount" class="form-label"></label>
-        <input asp-for="PeopleCount" class="form-control" id="people" type="number" min="1" value="1" />
-        <span asp-validation-for="PeopleCount" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="DurationDays" class="form-label"></label>
-        <input asp-for="DurationDays" class="form-control" id="days" readonly />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Price" class="form-label"></label>
-        <input asp-for="Price" class="form-control" id="totalPrice" readonly />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="GroupSizeLimit" class="form-label"></label>
-        <input asp-for="GroupSizeLimit" class="form-control" id="limit" readonly />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
@@ -80,7 +100,7 @@
         function diffDays(a, b){
           if(!a || !b) return 0;
           const ms = (new Date(b)) - (new Date(a));
-          return Math.floor(ms / (1000*60*60*24)) + 1; // inclusive
+          return Math.floor(ms / (1000*60*60*24)) + 1;
         }
 
         function calc(){
@@ -89,7 +109,7 @@
           const pricePerDay = parseFloat(opt?.dataset.price || '0');
           const max = parseInt(opt?.dataset.limit || '0');
 
-          hiddenTitle.value = loc;       
+          hiddenTitle.value = loc;
           pricePerDayInput.value = pricePerDay || 0;
           limit.value = max || '';
 
@@ -105,9 +125,8 @@
         from.addEventListener('change', calc);
         to.addEventListener('change', calc);
         people.addEventListener('input', calc);
-
         document.getElementById('plannerForm').addEventListener('submit', function(){ calc(); });
 
         calc();
     </script>
-}
+} 

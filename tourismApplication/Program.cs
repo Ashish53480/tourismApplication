@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using tourismApplication.Models;
+using tourismApplication.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,8 @@ builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlite("Data Source=app.db"));
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<TourJsonService>();
+
 
 var app = builder.Build();
 
@@ -21,6 +24,6 @@ app.UseRouting();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Tours}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

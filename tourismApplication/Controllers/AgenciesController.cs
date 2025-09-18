@@ -19,16 +19,29 @@ namespace tourismApplication.Controllers
             return agency == null ? NotFound() : View(agency);
         }
 
-        public IActionResult Create() => View();
+        public IActionResult Create()
+        {
+            var agency = new Agency
+            {
+                Description = "Welcome to our agency! We specialize in providing amazing travel experiences, including customized tours and packages for all types of travelers."
+            };
+            return View(agency);
+        }
+
 
         [HttpPost]
         public IActionResult Create(Agency agency)
         {
+            if (string.IsNullOrWhiteSpace(agency.Description))
+            {
+                agency.Description = "Welcome to our agency! We specialize in providing amazing travel experiences, including customized tours and packages for all types of travelers.";
+            }
             if (!ModelState.IsValid) return View(agency);
             _db.Agencies.Add(agency);
             _db.SaveChanges();
             return RedirectToAction(nameof(Index));
         }
+
 
         public IActionResult Edit(int id)
         {
@@ -62,5 +75,22 @@ namespace tourismApplication.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+
+        public IActionResult Login()
+        {
+            return View();
+
+        }
+
+        [HttpPost]
+
+        public IActionResult Login(AgencyLogin model)
+        {
+            // No authentication, just redirect
+            return RedirectToAction("Index", "Agencies");
+        }
+
     }
 }

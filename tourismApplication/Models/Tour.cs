@@ -42,6 +42,10 @@ namespace tourismApplication.Models
         [Display(Name = "Group Size Limit")]
         public int GroupSizeLimit { get; set; }
 
-        
+
+        ////Images
+        [Url]
+        [Display(Name = "Image URL")]
+        public string? ImageUrl { get; set; }
     }
 }

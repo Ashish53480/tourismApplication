@@ -1,26 +1,38 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using tourismApplication.Models;
+using tourismApplication.Services;
 
 namespace tourismApplication.Controllers
 {
     public class ToursController : Controller
     {
         private readonly AppDbContext _db;
+        private readonly Services.TourJsonService _jsonService;
 
-        public ToursController(AppDbContext db)
+
+        public ToursController(AppDbContext db, TourJsonService jsonService)
         {
+            _jsonService = jsonService;
             _db = db;
         }
 
 
         public IActionResult Index()
         {
-           
+
+            var jsonTours = _jsonService.GetTours().ToList();
+   
+
             var tours = _db.Tours
-                           .AsNoTracking()
-                           .ToList();
-            return View(tours);
+                       .AsNoTracking()
+                       .ToList();
+
+            var allTours = jsonTours.Concat(tours).ToList();
+
+            return View(allTours);
+
+            //return View(tours);
         }
         private object[] GetLocations() => new[]
 {
@@ -34,32 +46,105 @@ namespace tourismApplication.Controllers
             ViewBag.Locations = GetLocations();
             return View();
         }
-
         [HttpPost]
         public IActionResult Create(Tour tour)
         {
-            if (tour.AvailableTo >= tour.AvailableFrom)
-                tour.DurationDays = (int)(tour.AvailableTo - tour.AvailableFrom).TotalDays + 1;
-            else
-                ModelState.AddModelError(nameof(tour.AvailableTo), "End date must be on or after start date.");
-
-            tour.Price = tour.DurationDays * tour.PeopleCount * tour.PricePerDay;
-            if (string.IsNullOrWhiteSpace(tour.Title))
-                ModelState.AddModelError(nameof(tour.Title), "Please choose a location.");
-
-            if (!ModelState.IsValid)
+            // Validate dates
+            if (tour.AvailableTo < tour.AvailableFrom)
             {
-                // 👈 Refill the list before re-rendering the page
-                ViewBag.Locations = GetLocations();
-                return View(tour);
+                ModelState.AddModelError(nameof(tour.AvailableTo), "End date must be on or after start date.");
             }
 
-            _db.Tours.Add(tour);
-            _db.SaveChanges();
-            return RedirectToAction(nameof(Index));
+            // Validate Title
+            if (string.IsNullOrWhiteSpace(tour.Title))
+            {
+                ModelState.AddModelError(nameof(tour.Title), "Please select a location.");
+            }
+
+            // Calculate DurationDays
+            if (ModelState.IsValid)
+            {
+                tour.DurationDays = (int)(tour.AvailableTo - tour.AvailableFrom).TotalDays + 1;
+                tour.Price = tour.DurationDays * tour.PeopleCount * tour.PricePerDay;
+
+                _db.Tours.Add(tour);
+                _db.SaveChanges();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Repopulate locations if validation fails
+            ViewBag.Locations = GetLocations();
+            return View(tour);
         }
 
-        // Do the same for Edit actions if you use the planner there:
+
+        //[HttpPost]
+        //public IActionResult Create(Tour tour, string imageUrls)
+        //{
+        //    // Split input into list if not null
+        //    if (!string.IsNullOrWhiteSpace(imageUrls))
+        //    {
+        //        tour.ImageUrl = imageUrls;
+
+
+        //    }
+
+        //    if (tour.AvailableTo >= tour.AvailableFrom)
+        //        tour.DurationDays = (int)(tour.AvailableTo - tour.AvailableFrom).TotalDays + 1;
+        //    else
+        //        ModelState.AddModelError(nameof(tour.AvailableTo), "End date must be on or after start date.");
+
+        //    tour.Price = tour.DurationDays * tour.PeopleCount * tour.PricePerDay;
+        //    if (string.IsNullOrWhiteSpace(tour.Title))
+        //        ModelState.AddModelError(nameof(tour.Title), "Please choose a location.");
+
+        //    if (!ModelState.IsValid)
+        //    {
+        //        ViewBag.Locations = GetLocations();
+        //        return View(tour);
+        //    }
+
+        //    _db.Tours.Add(tour);
+        //    _db.SaveChanges();
+        //    //return RedirectToAction("Tours");
+        //    return RedirectToAction(nameof(Index));
+
+        //}
+        //NEW code
+        //[HttpPost]
+        //public IActionResult Create(Tour tour, string imageUrls)
+        //{
+        //    // Split input into list if not null
+        //    if (!string.IsNullOrWhiteSpace(imageUrls))
+        //    {
+        //        tour.Images = imageUrls
+        //            .Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+        //            .ToList();
+        //    }
+
+        //    if (tour.AvailableTo >= tour.AvailableFrom)
+        //        tour.DurationDays = (int)(tour.AvailableTo - tour.AvailableFrom).TotalDays + 1;
+        //    else
+        //        ModelState.AddModelError(nameof(tour.AvailableTo), "End date must be on or after start date.");
+
+        //    tour.Price = tour.DurationDays * tour.PeopleCount * tour.PricePerDay;
+
+        //    if (string.IsNullOrWhiteSpace(tour.Title))
+        //        ModelState.AddModelError(nameof(tour.Title), "Please choose a location.");
+
+        //    if (!ModelState.IsValid)
+        //    {
+        //        ViewBag.Locations = GetLocations();
+        //        return View(tour);
+        //    }
+
+        //    _db.Tours.Add(tour);
+        //    _db.SaveChanges();
+        //    return RedirectToAction("Individual", new { id = tour.TourId });
+        //}
+
+        //
         public IActionResult Edit(int id)
         {
             var tour = _db.Tours.Find(id);
@@ -84,12 +169,12 @@ namespace tourismApplication.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Locations = GetLocations();
-                return View(tour);   
+                return View(tour);
             }
 
             _db.Update(tour);
             _db.SaveChanges();
-            return RedirectToAction(nameof(Index));   
+            return RedirectToAction(nameof(Index));
         }
 
 
@@ -97,13 +182,29 @@ namespace tourismApplication.Controllers
 
         public IActionResult Details(int id)
         {
+
+            var jsonTours = _jsonService.GetTours().ToList();
+
             var tour = _db.Tours
                           .AsNoTracking()
-                          
+
                           .FirstOrDefault(t => t.TourId == id);
+
+            if (tour == null)
+            {
+                tour = _db.Tours.AsNoTracking().FirstOrDefault(t => t.TourId == id);
+            }
+
             return tour == null ? NotFound() : View(tour);
         }
-        
+
+        public IActionResult Individual(int id)
+        {
+            var tour = _db.Tours.AsNoTracking().FirstOrDefault(t => t.TourId == id);
+            if (tour == null) return NotFound();
+            return View(tour);
+        }
+
 
 
 
@@ -124,7 +225,7 @@ namespace tourismApplication.Controllers
                 _db.Tours.Remove(tour);
                 _db.SaveChanges();
             }
-          
+
             _db.SaveChanges();
             return RedirectToAction(nameof(Index));
         }
