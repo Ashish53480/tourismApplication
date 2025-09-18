@@ -10,5 +10,7 @@ namespace tourismApplication.Models
         public DbSet<Agency> Agencies { get; set; }
         public DbSet<Tour> Tours { get; set; }
 
+
+
     }
 }
